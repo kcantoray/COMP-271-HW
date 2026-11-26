@@ -54,6 +54,15 @@ class ProbingHashTable:
 
         return prob
 
+    def _probe_limit(self) -> int:
+        """Return the number of distinct positions in the probe sequence."""
+        limit = self._capacity
+
+        if self._mode == "quadratic":
+            limit = (self._capacity + 1) // 2
+
+        return limit
+        
     def load_factor(self) -> float:
         """Return the proportion of active entries in the table."""
         return self._size / self._capacity
@@ -73,7 +82,7 @@ class ProbingHashTable:
         attempt = 0
         finished = False
 
-        while attempt < self._capacity and not finished:
+        while attempt < self._probe_limit() and not finished:
             probe_index = self._probe(index, attempt)
             probes.append(probe_index)
             slot = self._table[probe_index]
@@ -108,7 +117,7 @@ class ProbingHashTable:
         attempt = 0
         finished = False
 
-        while attempt < self._capacity and not finished:
+        while attempt < self._probe_limit() and not finished:
             probe_index = self._probe(index, attempt)
             slot = self._table[probe_index]
 
@@ -133,7 +142,7 @@ class ProbingHashTable:
         attempt = 0
         finished = False
 
-        while attempt < self._capacity and not finished:
+        while attempt < self._probe_limit() and not finished:
             probe_index = self._probe(index, attempt)
             slot = self._table[probe_index]
 
