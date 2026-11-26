@@ -47,7 +47,7 @@ class ProbingHashTable:
         """Return the number of active entries."""
         return self._size
 
-        def insert(self, value: str) -> tuple[bool, list[int]]:
+    def insert(self, value: str) -> tuple[bool, list[int]]:
         """Insert a new value; return (inserted, indices probed).
 
         inserted is True only when a new entry was added.
@@ -84,7 +84,7 @@ class ProbingHashTable:
 
         return inserted, probes
 
-        def contains(self, value: str) -> bool:
+    def contains(self, value: str) -> bool:
         """Return True if value is present, otherwise False."""
         found = False
         index = self._hash(abs(hash(value)))
@@ -107,7 +107,7 @@ class ProbingHashTable:
 
         return found
       
-        def remove(self, value: str) -> bool:
+    def remove(self, value: str) -> bool:
         """Remove value if found; return whether removal succeeded."""
         removed = False
         index = self._hash(abs(hash(value)))
@@ -162,3 +162,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
