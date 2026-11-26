@@ -1,5 +1,5 @@
 
-"""COMP 271 - Assignment 11: Open Addressing and Probing."""
+"""COMP 271 - Assignment 8: Open Addressing and Probing."""
 
 from __future__ import annotations
 
