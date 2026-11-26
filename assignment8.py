@@ -1,9 +1,22 @@
+
 """COMP 271 - Assignment 11: Open Addressing and Probing."""
 
 from __future__ import annotations
 
 import random
 import string
+import matplotlib.pyplot as plt
+
+
+# Experiment constants
+TABLE_CAPACITY = 101
+NUMBER_OF_TRIALS = 20
+MAX_CONSECUTIVE_FAILURES = 50
+STRING_LENGTH = 8
+
+# Graph constants
+MIN_LOAD_FACTOR = 0.0
+MAX_LOAD_FACTOR = 1.0
 
 
 class ProbingHashTable:
@@ -15,17 +28,18 @@ class ProbingHashTable:
     _TOMBSTONE: object = object()
 
     def __init__(
-        self, capacity: int = _DEFAULT_CAPACITY,
+        self,
+        capacity: int = _DEFAULT_CAPACITY,
         mode: str = _DEFAULT_PROBING_MODE,
     ) -> None:
         """Create an empty table with the given capacity and probing mode."""
         if mode not in self._PROBE_MODES:
             mode = self._DEFAULT_PROBING_MODE
+
         self._capacity = capacity
         self._mode = mode
         self._table: list[str | None | object] = [None] * capacity
         self._size = 0
-        
 
     def _hash(self, key: int) -> int:
         """Convert an integer key to a table index."""
@@ -37,6 +51,7 @@ class ProbingHashTable:
             prob = (position + attempt) % self._capacity
         else:
             prob = (position + attempt * attempt) % self._capacity
+
         return prob
 
     def load_factor(self) -> float:
@@ -48,12 +63,10 @@ class ProbingHashTable:
         return self._size
 
     def insert(self, value: str) -> tuple[bool, list[int]]:
-        """Insert a new value; return (inserted, indices probed).
-
-        inserted is True only when a new entry was added.
-        """
+        """Insert a new value; return (inserted, indices probed)."""
         probes: list[int] = []
         inserted = False
+        duplicate = False
         first_tombstone = None
 
         index = self._hash(abs(hash(value)))
@@ -66,18 +79,22 @@ class ProbingHashTable:
             slot = self._table[probe_index]
 
             if slot == value:
+                duplicate = True
                 finished = True
+
             elif slot is self._TOMBSTONE:
                 if first_tombstone is None:
                     first_tombstone = probe_index
+
             elif slot is None:
                 if first_tombstone is None:
                     first_tombstone = probe_index
+
                 finished = True
 
             attempt += 1
 
-        if first_tombstone is not None:
+        if first_tombstone is not None and not duplicate:
             self._table[first_tombstone] = value
             self._size += 1
             inserted = True
@@ -97,8 +114,10 @@ class ProbingHashTable:
 
             if slot is None:
                 finished = True
+
             elif slot is self._TOMBSTONE:
                 pass
+
             elif slot == value:
                 found = True
                 finished = True
@@ -106,7 +125,7 @@ class ProbingHashTable:
             attempt += 1
 
         return found
-      
+
     def remove(self, value: str) -> bool:
         """Remove value if found; return whether removal succeeded."""
         removed = False
@@ -120,6 +139,7 @@ class ProbingHashTable:
 
             if slot is None:
                 finished = True
+
             elif slot == value:
                 self._table[probe_index] = self._TOMBSTONE
                 self._size -= 1
@@ -135,46 +155,169 @@ def random_string(length: int) -> str:
     """Return a random string of letters of the requested length."""
     letters = string.ascii_letters
     result = ""
+
     for _ in range(length):
         result += random.choice(letters)
+
     return result
 
 
 def run_experiment() -> None:
     """Compare insertion probes for linear and quadratic probing."""
-    # TODO (Part 2): Use fresh tables for repeated trials.
-    # Record probes for successful insertions at each load factor.
-    # Track failed insertions separately; limit consecutive failures.
-    # Average the results without using dictionaries or sets.
-    pass
+
+    modes = ("linear", "quadratic")
+
+    linear_load_factors: list[float] = []
+    linear_averages: list[float] = []
+
+    quadratic_load_factors: list[float] = []
+    quadratic_averages: list[float] = []
+
+    for mode in modes:
+
+        # Store probe totals and successful insertion counts.
+        probe_totals = [0] * TABLE_CAPACITY
+        successful_counts = [0] * TABLE_CAPACITY
+
+        failed_attempts = 0
+
+        for trial in range(NUMBER_OF_TRIALS):
+
+            # Start each trial with a fresh hash table.
+            table = ProbingHashTable(TABLE_CAPACITY, mode)
+
+            consecutive_failures = 0
+
+            while (
+                table.size() < TABLE_CAPACITY
+                and consecutive_failures < MAX_CONSECUTIVE_FAILURES
+            ):
+
+                value = random_string(STRING_LENGTH)
+
+                # Generate another value if this one is already present.
+                while table.contains(value):
+                    value = random_string(STRING_LENGTH)
+
+                inserted, probes = table.insert(value)
+
+                if inserted:
+                    # Record probes according to the new table size.
+                    position = table.size() - 1
+
+                    probe_totals[position] += len(probes)
+                    successful_counts[position] += 1
+
+                    consecutive_failures = 0
+
+                else:
+                    # Record unsuccessful insertion attempts separately.
+                    failed_attempts += 1
+                    consecutive_failures += 1
+
+        # Calculate average probes for each load factor.
+        load_factors: list[float] = []
+        average_probes: list[float] = []
+
+        for position in range(TABLE_CAPACITY):
+
+            if successful_counts[position] > 0:
+
+                load_factor = (
+                    position + 1
+                ) / TABLE_CAPACITY
+
+                average = (
+                    probe_totals[position] / successful_counts[position]
+                )
+
+                load_factors.append(load_factor)
+                average_probes.append(average)
+
+        # Save the results for the correct probing method.
+        if mode == "linear":
+            linear_load_factors = load_factors
+            linear_averages = average_probes
+
+        else:
+            quadratic_load_factors = load_factors
+            quadratic_averages = average_probes
+
+        print("\nProbing method:", mode)
+        print("Total failed attempts:", failed_attempts)
+
+        if load_factors:
+            print("Highest load factor:", max(load_factors))
+
+    # Generate the comparison graph.
+    plt.figure()
+
+    plt.plot(
+        linear_load_factors,
+        linear_averages,
+        label="Linear Probing"
+    )
+
+    plt.plot(
+        quadratic_load_factors,
+        quadratic_averages,
+        label="Quadratic Probing"
+    )
+
+    plt.xlabel("Load Factor")
+    plt.ylabel("Average Probes per Successful Insertion")
+    plt.title("Linear vs Quadratic Probing")
+
+    plt.xlim(MIN_LOAD_FACTOR, MAX_LOAD_FACTOR)
+
+    plt.legend()
+    plt.grid(True)
+
+    plt.savefig("assignment8.png")
+    plt.show()
+
 
 def main() -> None:
-    """Run basic checks for the hash table."""
+    """Run basic checks and the probing experiment."""
 
-    table = ProbingHashTable(11, "linear")
+    # Test both probing methods.
+    for mode in ("linear", "quadratic"):
 
-    table.insert("apple")
-    table.insert("banana")
-    table.insert("cherry")
+        print("\nTesting", mode, "probing")
 
-    print("Initial size:", table.size())
+        table = ProbingHashTable(11, mode)
 
-    print("Contains apple:", table.contains("apple"))
+        table.insert("apple")
+        table.insert("banana")
+        table.insert("cherry")
 
-    print("Remove apple:", table.remove("apple"))
+        print("Initial size:", table.size())
 
-    print("Contains apple:", table.contains("apple"))
+        # Test duplicate insertion.
+        duplicate, duplicate_probes = table.insert("apple")
 
-    print("Size after removal:", table.size())
+        print("Duplicate insertion:", duplicate)
+        print("Size after duplicate:", table.size())
 
-    inserted, probes = table.insert("grape")
+        # Test searching and deletion.
+        print("Contains apple:", table.contains("apple"))
 
-    print("Inserted grape:", inserted)
-    print("Grape probes:", probes)
+        print("Remove banana:", table.remove("banana"))
+        print("Contains banana:", table.contains("banana"))
+        print("Contains cherry:", table.contains("cherry"))
 
-    print("Final size:", table.size())
-    print("Final load factor:", table.load_factor())
-        
+        print("Size after removal:", table.size())
+
+        # Test reinsertion.
+        inserted, probes = table.insert("banana")
+
+        print("Reinsert banana:", inserted)
+        print("Probes:", probes)
+        print("Final size:", table.size())
+
+    # Run the performance experiment.
+    run_experiment()
+
+
 if __name__ == "__main__":
     main()
-
