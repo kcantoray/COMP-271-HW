@@ -150,16 +150,33 @@ def run_experiment() -> None:
 
 
 def main() -> None:
-    """Run basic checks and the probing experiment."""
-    table = ProbingHashTable(11, "linear")
-    inserted, probes = table.insert("apple")
-    print("Inserted:", inserted)
-    print("Probes:", probes)
-    print("Load factor:", table.load_factor())
-    # TODO: Test collisions, contains(), remove(), and tombstone reuse.
-    # TODO: Call run_experiment() and generate/export the graph.
+    """Test linear and quadratic probing."""
 
+    for mode in ("linear", "quadratic"):
+        print("\nTesting", mode, "probing")
 
+        table = ProbingHashTable(11, mode)
+
+        table.insert("apple")
+        table.insert("banana")
+        table.insert("cherry")
+
+        print("Initial size:", table.size())
+
+        table.remove("banana")
+
+        print("Contains apple:", table.contains("apple"))
+        print("Contains banana:", table.contains("banana"))
+        print("Contains cherry:", table.contains("cherry"))
+
+        print("Size after removal:", table.size())
+
+        inserted, probes = table.insert("banana")
+
+        print("Reinsert banana:", inserted)
+        print("Probes:", probes)
+        print("Final size:", table.size())
+        
 if __name__ == "__main__":
     main()
 
