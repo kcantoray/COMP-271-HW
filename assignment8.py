@@ -189,6 +189,7 @@ def run_experiment() -> None:
         successful_counts = [0] * TABLE_CAPACITY
 
         failed_attempts = 0
+        failed_load_factors: list[float] = []
 
         for trial in range(NUMBER_OF_TRIALS):
 
@@ -222,6 +223,7 @@ def run_experiment() -> None:
                 else:
                     # Record unsuccessful insertion attempts separately.
                     failed_attempts += 1
+                    failed_load_factors.append(table.load_factor())
                     consecutive_failures += 1
 
         # Calculate average probes for each load factor.
@@ -254,6 +256,7 @@ def run_experiment() -> None:
 
         print("\nProbing method:", mode)
         print("Total failed attempts:", failed_attempts)
+        print("Load factors at failed attempts:", failed_load_factors)
 
         if load_factors:
             print("Highest load factor:", max(load_factors))
@@ -285,10 +288,61 @@ def run_experiment() -> None:
     plt.savefig("assignment8.png")
     plt.show()
 
+def find_collision_values(capacity: int) -> tuple[str, str, str]:
+    """Generate three different strings with the same initial hash index."""
+    first_value = random_string(STRING_LENGTH)
+    first_index = abs(hash(first_value)) % capacity
+
+    second_value = random_string(STRING_LENGTH)
+
+    while (
+        second_value == first_value
+        or abs(hash(second_value)) % capacity != first_index
+    ):
+        second_value = random_string(STRING_LENGTH)
+
+    third_value = random_string(STRING_LENGTH)
+
+    while (
+        third_value == first_value
+        or third_value == second_value
+        or abs(hash(third_value)) % capacity != first_index
+    ):
+        third_value = random_string(STRING_LENGTH)
+
+    return first_value, second_value, third_value
+
+
+def test_collision_handling(mode: str) -> None:
+    """Test collisions, deletion, and tombstone reuse."""
+    print("\nTesting collisions with", mode, "probing")
+
+    table = ProbingHashTable(11, mode)
+
+    first, second, third = find_collision_values(11)
+
+    table.insert(first)
+    table.insert(second)
+
+    print("Initial size:", table.size())
+    print("Contains second value:", table.contains(second))
+
+    print("Remove first value:", table.remove(first))
+    print("Contains second after removal:", table.contains(second))
+
+    duplicate, probes = table.insert(second)
+
+    print("Duplicate after tombstone:", duplicate)
+
+    inserted, probes = table.insert(third)
+
+    print("Insert third colliding value:", inserted)
+    print("Final size:", table.size())
+
 
 def main() -> None:
     """Run basic checks and the probing experiment."""
-
+    
     # Test both probing methods.
     for mode in ("linear", "quadratic"):
 
@@ -323,6 +377,9 @@ def main() -> None:
         print("Reinsert banana:", inserted)
         print("Probes:", probes)
         print("Final size:", table.size())
+
+        # Test collisions and tombstone reuse.
+        test_collision_handling(mode)
 
     # Run the performance experiment.
     run_experiment()
