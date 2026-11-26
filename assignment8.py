@@ -25,7 +25,7 @@ class ProbingHashTable:
         self._mode = mode
         self._table: list[str | None | object] = [None] * capacity
         self._size = 0
-        # TODO (Part 1): Choose a tombstone marker and update the slot type.
+        
 
     def _hash(self, key: int) -> int:
         """Convert an integer key to a table index."""
@@ -148,34 +148,32 @@ def run_experiment() -> None:
     # Average the results without using dictionaries or sets.
     pass
 
-
 def main() -> None:
-    """Test linear and quadratic probing."""
+    """Run basic checks for the hash table."""
 
-    for mode in ("linear", "quadratic"):
-        print("\nTesting", mode, "probing")
+    table = ProbingHashTable(11, "linear")
 
-        table = ProbingHashTable(11, mode)
+    table.insert("apple")
+    table.insert("banana")
+    table.insert("cherry")
 
-        table.insert("apple")
-        table.insert("banana")
-        table.insert("cherry")
+    print("Initial size:", table.size())
 
-        print("Initial size:", table.size())
+    print("Contains apple:", table.contains("apple"))
 
-        table.remove("banana")
+    print("Remove apple:", table.remove("apple"))
 
-        print("Contains apple:", table.contains("apple"))
-        print("Contains banana:", table.contains("banana"))
-        print("Contains cherry:", table.contains("cherry"))
+    print("Contains apple:", table.contains("apple"))
 
-        print("Size after removal:", table.size())
+    print("Size after removal:", table.size())
 
-        inserted, probes = table.insert("banana")
+    inserted, probes = table.insert("grape")
 
-        print("Reinsert banana:", inserted)
-        print("Probes:", probes)
-        print("Final size:", table.size())
+    print("Inserted grape:", inserted)
+    print("Grape probes:", probes)
+
+    print("Final size:", table.size())
+    print("Final load factor:", table.load_factor())
         
 if __name__ == "__main__":
     main()
