@@ -4,25 +4,25 @@
 
 
 # Pseudocode:
-# Set the ending position to the last index.
+# Set the starting position to the first index.
 # Continue while the list is not sorted and there are elements to compare.
 # Set swapped to False at the beginning of each pass.
 # Compare adjacent elements, starting from the end.
-# If the left element is larger, swap the two elements.
+# If the right element is smaller, swap the two elements.
 # If a swap happens, set swapped to True.
 # Print the list after each pass.
-# Move the ending position one step toward the beginning.
+# Move the starting position one step toward the end.
 
 
 def bubble_sort(numbers: list[int]) -> None:
     """Sort the list by moving the smallest remaining value to the beginning."""
-    end = len(numbers) - 1
+    start = 0
     swapped = True
 
-    while swapped and end > 0:
+    while swapped and start < len(numbers) - 1:
         swapped = False
 
-        for index in range(end, 0, -1):
+        for index in range(len(numbers) - 1, start, -1):
             if numbers[index] < numbers[index - 1]:
                 temp = numbers[index]
                 numbers[index] = numbers[index - 1]
@@ -30,7 +30,7 @@ def bubble_sort(numbers: list[int]) -> None:
                 swapped = True
 
         print(numbers)
-        end -= 1
+        start += 1
 
 
 # Q2:
@@ -41,4 +41,3 @@ def bubble_sort(numbers: list[int]) -> None:
 # Worst-case time complexity: O(n^2).
 # This happens when the list is in reverse order because the algorithm
 # needs multiple passes to move all the smaller values to the beginning.
-
