@@ -41,3 +41,13 @@ def bubble_sort(numbers: list[int]) -> None:
 # Worst-case time complexity: O(n^2).
 # This happens when the list is in reverse order because the algorithm
 # needs multiple passes to move all the smaller values to the beginning.
+
+# Test cases
+numbers = [5, 3, 8, 2, 4]
+bubble_sort(numbers)
+
+numbers = [4, 3, 2, 1]
+bubble_sort(numbers)
+
+numbers = [1, 2, 3, 4]
+bubble_sort(numbers)
