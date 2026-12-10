@@ -93,6 +93,9 @@ if __name__ == "__main__":
     # Test an empty list.
     assert sort_heap([]) == []
 
+    # Test a list with one element.
+    assert sort_heap([7]) == [7]
+    
     # Test negative numbers and duplicates.
     assert sort_heap([-5, 3, -5, 0, 2]) == [-5, -5, 0, 2, 3]
 
